@@ -1,0 +1,786 @@
+# ARCHITECTURE.md
+# ENDIV AI — Arquitetura da Aplicação
+
+## 1. Visão geral
+
+O ENDIV AI é uma aplicação inteligente de prevenção ao endividamento familiar, organização financeira e apoio à reorganização de dívidas.
+
+Sua arquitetura deverá permitir que o usuário registre e acompanhe suas informações financeiras, visualize indicadores, receba análises do agente de IA e simule alternativas de reorganização de pagamentos.
+
+A aplicação será desenvolvida inicialmente como um MVP, priorizando simplicidade, segurança, modularidade e possibilidade de expansão.
+
+### Objetivos da arquitetura
+
+- Separar interface, regras de negócio e processamento de dados.
+- Garantir cálculos financeiros consistentes.
+- Permitir a integração de um agente de IA.
+- Proteger informações financeiras dos usuários.
+- Permitir entrada manual de dados e futuras integrações MCP.
+- Facilitar manutenção e evolução do projeto.
+- Evitar dependência excessiva de um único fornecedor.
+
+---
+
+## 2. Tecnologias previstas
+
+| Camada | Tecnologia prevista | Responsabilidade |
+|---|---|---|
+| Desenvolvimento visual | Lovable | Construção da interface |
+| Frontend | React + TypeScript | Interface e interação |
+| Estilização | Tailwind CSS | Identidade visual e componentes |
+| Backend | Supabase | Serviços e acesso aos dados |
+| Banco de dados | PostgreSQL | Armazenamento estruturado |
+| Autenticação | Supabase Auth | Identificação dos usuários |
+| Segurança de dados | Row Level Security (RLS) | Isolamento dos dados |
+| Agente de IA | API de modelo de linguagem | Interpretação e orientação |
+| Integrações futuras | MCP / APIs autorizadas | Consulta de dados externos |
+| Versionamento | GitHub | Histórico e controle do código |
+
+**Observação:** essa é a arquitetura tecnológica proposta. A escolha e configuração definitiva dos serviços serão realizadas durante a implementação.
+
+---
+
+## 3. Arquitetura em camadas
+
+A aplicação será organizada em cinco camadas principais.
+
+### 3.1. Camada de apresentação — Frontend
+
+Responsável pela interface visual e pela experiência do usuário.
+
+Principais componentes:
+
+- Dashboard.
+- Meu Orçamento.
+- Agente ENDIV AI.
+- Negocia.
+- Compromissos.
+- Educação Financeira.
+- Cadastro e autenticação.
+- Configurações e permissões.
+
+O frontend deverá apresentar informações de maneira clara, responsiva e acessível.
+
+Não deverá ser responsável por cálculos financeiros considerados críticos nem armazenar credenciais ou segredos de integração.
+
+### 3.2. Camada de aplicação — Backend
+
+Responsável por processar as operações e coordenar a comunicação entre os componentes.
+
+Principais responsabilidades:
+
+- Receber e validar dados.
+- Aplicar regras de negócio.
+- Executar cálculos financeiros.
+- Consultar e atualizar registros autorizados.
+- Gerenciar simulações do módulo Negocia.
+- Controlar o acesso às funcionalidades.
+- Encaminhar solicitações ao agente de IA.
+- Registrar operações relevantes.
+
+As operações sensíveis deverão ser executadas no servidor, com validação de autenticação e autorização.
+
+### 3.3. Camada de dados — Banco de dados
+
+Responsável pelo armazenamento organizado das informações financeiras.
+
+O banco deverá permitir:
+
+- Separação dos dados por usuário.
+- Relacionamento entre receitas, despesas e dívidas.
+- Histórico de compromissos.
+- Registro de simulações.
+- Acompanhamento de propostas.
+- Controle de origem dos dados.
+- Auditoria de alterações relevantes.
+
+### 3.4. Camada de inteligência artificial
+
+Responsável por interpretar informações, responder perguntas e apresentar orientações.
+
+O agente deverá:
+
+- Receber perguntas em linguagem natural.
+- Identificar o módulo relacionado à solicitação.
+- Consultar somente dados autorizados.
+- Solicitar cálculos ao backend.
+- Interpretar resultados já calculados.
+- Explicar indicadores e cenários.
+- Identificar informações ausentes.
+- Apresentar respostas claras e contextualizadas.
+
+**Regra arquitetural fundamental: a IA não deve ser responsável por produzir os valores financeiros oficiais. O backend calcula e a IA interpreta.**
+
+### 3.5. Camada de integrações
+
+Responsável pela comunicação com fontes externas autorizadas.
+
+Possíveis integrações futuras:
+
+- Open Finance, por meio de provedores autorizados.
+- Integrações MCP.
+- APIs de educação financeira.
+- Serviços de consulta de informações públicas.
+- Serviços de autenticação e notificações.
+
+As integrações deverão possuir controles de acesso, consentimento, registro de origem e tratamento de falhas.
+
+---
+
+## 4. Diagrama geral da arquitetura
+
+```mermaid
+flowchart TD
+    A[Usuário] --> B[Frontend - Lovable / React]
+    B --> C[Backend - Supabase / Edge Functions]
+
+    C --> D[Regras de Negócio]
+    C --> E[Serviço de Cálculos]
+    C --> F[Agente ENDIV AI]
+    C --> G[Camada de Integrações]
+
+    D --> H[(PostgreSQL)]
+    E --> H
+    F --> E
+    F --> D
+    G --> I[APIs / MCP autorizados]
+    G --> H
+
+    H --> C
+    C --> B
+    B --> J[Dashboard e Módulos]
+```
+
+O diagrama representa a organização lógica proposta. A implementação poderá utilizar serviços adicionais conforme as necessidades do MVP.
+
+---
+
+## 5. Organização dos módulos funcionais
+
+### 5.1. Dashboard
+
+**Objetivo:** apresentar uma visão consolidada da situação financeira familiar.
+
+Dados apresentados:
+
+- Renda familiar mensal.
+- Despesas mensais.
+- Total de dívidas.
+- Parcelas mensais.
+- Renda após dívidas.
+- Saldo familiar estimado.
+- Percentual de comprometimento da renda.
+- Próximos vencimentos.
+- Indicadores de atenção.
+
+Os indicadores deverão ser obtidos por funções de cálculo do backend.
+
+### 5.2. Meu Orçamento
+
+**Objetivo:** permitir o registro e acompanhamento da movimentação financeira familiar.
+
+Funcionalidades:
+
+- Cadastro de receitas.
+- Cadastro de despesas.
+- Cadastro de dívidas.
+- Classificação por categorias.
+- Consulta por período.
+- Histórico financeiro.
+- Indicadores de comprometimento da renda.
+
+O sistema deverá diferenciar saldo devedor total, parcelas mensais e despesas do orçamento.
+
+### 5.3. Agente ENDIV AI
+
+**Objetivo:** funcionar como uma interface conversacional integrada aos módulos da aplicação.
+
+Fluxo de funcionamento:
+
+1. Usuário envia uma pergunta.
+2. Backend recebe a solicitação.
+3. Agente identifica o contexto.
+4. Backend verifica autenticação e permissões.
+5. Dados relevantes são consultados.
+6. Serviço de cálculos processa os indicadores necessários.
+7. Resultados são enviados ao modelo de IA.
+8. Agente interpreta as informações.
+9. Resposta é apresentada ao usuário.
+
+O agente deverá ter acesso contextual aos módulos, respeitando as permissões e a finalidade de cada consulta.
+
+Não deverá receber acesso irrestrito ao banco de dados.
+
+### 5.4. Negocia
+
+**Objetivo:** apoiar a reorganização de dívidas e a distribuição sustentável dos pagamentos.
+
+Funcionalidades:
+
+- Painel de dívidas.
+- Registro de propostas de credores.
+- Simulação de descontos.
+- Simulação de parcelamentos.
+- Comparação de propostas.
+- Distribuição escalonada de pagamentos.
+- Estimativa de impacto no orçamento.
+- Preparação de mensagens para negociação.
+- Acompanhamento do status das propostas.
+
+O módulo deverá utilizar as regras de negócio definidas em BUSINESS_RULES.md.
+
+Toda simulação deverá ser identificada como hipotética até que exista confirmação formal do credor.
+
+### 5.5. Compromissos
+
+**Objetivo:** organizar obrigações financeiras por data e situação.
+
+Funcionalidades:
+
+- Contas a vencer.
+- Parcelas futuras.
+- Contas pagas.
+- Contas atrasadas.
+- Calendário de vencimentos.
+- Alertas de concentração de pagamentos.
+
+### 5.6. Educação Financeira
+
+**Objetivo:** oferecer conteúdos educativos e orientações práticas.
+
+Funcionalidades:
+
+- Conteúdos sobre endividamento.
+- Explicações sobre juros e CET.
+- Orientações sobre crédito.
+- Planejamento financeiro.
+- Prevenção ao superendividamento.
+- Materiais de apoio.
+
+---
+
+## 6. Modelo inicial de dados
+
+O banco de dados deverá utilizar identificadores únicos e relacionamentos entre registros.
+
+Todas as tabelas com informações pessoais ou financeiras deverão possuir controle de propriedade dos dados.
+
+### 6.1. users / profiles
+
+Informações básicas do usuário.
+
+| Campo | Tipo sugerido | Descrição |
+|---|---|---|
+| id | UUID | Identificador do usuário |
+| name | TEXT | Nome |
+| email | TEXT | E-mail |
+| created_at | TIMESTAMP | Data de cadastro |
+
+A autenticação deverá utilizar o Supabase Auth. A tabela de perfil deverá se relacionar ao identificador do usuário autenticado.
+
+### 6.2. incomes
+
+Registro de receitas.
+
+| Campo | Tipo sugerido | Descrição |
+|---|---|---|
+| id | UUID | Identificador |
+| user_id | UUID | Proprietário |
+| description | TEXT | Descrição |
+| amount | NUMERIC | Valor |
+| category | TEXT | Categoria |
+| frequency | TEXT | Frequência |
+| received_at | DATE | Data de recebimento |
+
+### 6.3. expenses
+
+Registro de despesas.
+
+| Campo | Tipo sugerido | Descrição |
+|---|---|---|
+| id | UUID | Identificador |
+| user_id | UUID | Proprietário |
+| description | TEXT | Descrição |
+| amount | NUMERIC | Valor |
+| category | TEXT | Categoria |
+| is_essential | BOOLEAN | Despesa essencial |
+| due_date | DATE | Vencimento |
+| status | TEXT | Situação |
+
+### 6.4. debts
+
+Registro de dívidas.
+
+| Campo | Tipo sugerido | Descrição |
+|---|---|---|
+| id | UUID | Identificador |
+| user_id | UUID | Proprietário |
+| creditor | TEXT | Credor |
+| modality | TEXT | Modalidade |
+| outstanding_balance | NUMERIC | Saldo devedor |
+| monthly_installment | NUMERIC | Parcela mensal |
+| interest_rate | NUMERIC | Taxa de juros, se conhecida |
+| cet | NUMERIC | Custo efetivo total, se conhecido |
+| due_date | DATE | Vencimento |
+| remaining_installments | INTEGER | Parcelas restantes |
+| payment_status | TEXT | Situação |
+| source | TEXT | Origem do dado |
+
+Modalidades iniciais:
+
+- Cartão de crédito.
+- Financiamento imobiliário.
+- Financiamento de veículo.
+- Empréstimo pessoal.
+- Empréstimo consignado.
+- Carnês.
+- Cheque especial.
+- Contas de serviços.
+- Outros.
+
+### 6.5. commitments
+
+Registro dos compromissos financeiros.
+
+| Campo | Tipo sugerido | Descrição |
+|---|---|---|
+| id | UUID | Identificador |
+| user_id | UUID | Proprietário |
+| debt_id | UUID | Dívida relacionada, quando aplicável |
+| description | TEXT | Descrição |
+| amount | NUMERIC | Valor |
+| due_date | DATE | Vencimento |
+| status | TEXT | Situação |
+| payment_type | TEXT | Tipo de pagamento |
+
+O sistema deverá evitar duplicidade entre parcelas de dívidas e despesas registradas no orçamento.
+
+### 6.6. negotiation_proposals
+
+Registro de propostas do módulo Negocia.
+
+| Campo | Tipo sugerido | Descrição |
+|---|---|---|
+| id | UUID | Identificador |
+| user_id | UUID | Proprietário |
+| debt_id | UUID | Dívida relacionada |
+| original_balance | NUMERIC | Valor original |
+| discount_amount | NUMERIC | Desconto |
+| entry_amount | NUMERIC | Entrada |
+| installment_amount | NUMERIC | Valor da parcela |
+| installments_count | INTEGER | Quantidade de parcelas |
+| total_amount | NUMERIC | Total da proposta |
+| payment_schedule | JSONB | Cronograma escalonado |
+| status | TEXT | Status da proposta |
+| created_at | TIMESTAMP | Data da criação |
+
+Status possíveis:
+
+- Simulação.
+- Preparada para envio.
+- Enviada.
+- Em análise.
+- Aceita.
+- Rejeitada.
+- Formalizada.
+- Cancelada.
+
+### 6.7. ai_conversations
+
+Registro das conversas com o agente.
+
+| Campo | Tipo sugerido | Descrição |
+|---|---|---|
+| id | UUID | Identificador |
+| user_id | UUID | Proprietário |
+| created_at | TIMESTAMP | Data da conversa |
+
+O conteúdo das mensagens deverá ter política própria de retenção, acesso e exclusão, considerando a privacidade do usuário.
+
+### 6.8. ai_messages
+
+Registro das mensagens, quando necessário.
+
+| Campo | Tipo sugerido | Descrição |
+|---|---|---|
+| id | UUID | Identificador |
+| conversation_id | UUID | Conversa relacionada |
+| role | TEXT | Usuário ou agente |
+| content | TEXT | Conteúdo |
+| created_at | TIMESTAMP | Data da mensagem |
+
+Não armazenar senhas, tokens ou credenciais nas mensagens.
+
+---
+
+## 7. Serviço de cálculos financeiros
+
+O serviço de cálculos será uma parte independente da aplicação.
+
+Ele deverá receber dados validados, executar as fórmulas definidas em BUSINESS_RULES.md e retornar resultados estruturados.
+
+### Indicadores principais
+
+**Renda após dívidas**
+
+```text
+renda_apos_dividas =
+renda_familiar - total_parcelas_mensais
+```
+
+**Comprometimento da renda**
+
+```text
+comprometimento =
+(total_parcelas_mensais / renda_familiar) * 100
+```
+
+**Saldo familiar estimado**
+
+```text
+saldo_estimado =
+renda_familiar
+- total_parcelas_mensais
+- demais_despesas
+```
+
+**Capacidade potencial de pagamento**
+
+```text
+capacidade =
+renda_familiar
+- despesas_essenciais
+- outras_despesas
+- obrigacoes_preservadas
+- margem_seguranca
+```
+
+O resultado da capacidade deverá ser limitado a zero quando negativo, sem ocultar que o cálculo original foi negativo.
+
+### Requisitos técnicos
+
+- Utilizar operações numéricas consistentes.
+- Armazenar valores monetários com tipo NUMERIC ou equivalente.
+- Evitar arredondamentos prematuros.
+- Validar entradas.
+- Identificar dados ausentes.
+- Retornar o período de referência.
+- Não duplicar parcelas e despesas.
+- Manter testes automatizados para as fórmulas.
+
+---
+
+## 8. Integração com o agente de IA
+
+A integração deverá ocorrer por meio de uma camada de backend.
+
+### Fluxo de comunicação
+
+```mermaid
+sequenceDiagram
+    participant U as Usuário
+    participant F as Frontend
+    participant B as Backend
+    participant D as Banco de Dados
+    participant C as Serviço de Cálculos
+    participant A as Modelo de IA
+
+    U->>F: Envia pergunta
+    F->>B: Solicitação autenticada
+    B->>B: Valida identidade e permissões
+    B->>D: Consulta dados autorizados
+    D-->>B: Retorna dados necessários
+    B->>C: Solicita indicadores
+    C-->>B: Retorna resultados calculados
+    B->>A: Envia contexto e resultados
+    A-->>B: Retorna interpretação
+    B-->>F: Resposta validada
+    F-->>U: Exibe resposta
+```
+
+### Regras da integração
+
+- A chave da API de IA deverá permanecer no backend.
+- O frontend não poderá acessar diretamente a chave.
+- O contexto enviado ao modelo deverá conter somente dados necessários.
+- O agente deverá seguir SYSTEM_PROMPT.md.
+- O agente deverá respeitar KNOWLEDGE.md e BUSINESS_RULES.md.
+- O backend deverá controlar as ferramentas disponíveis ao agente.
+- Resultados de cálculos deverão ser identificados e rastreáveis.
+- Falhas na API deverão produzir mensagens claras.
+
+---
+
+## 9. Integrações MCP
+
+As integrações MCP serão uma possibilidade de evolução do ENDIV AI.
+
+### Objetivos
+
+Permitir que o agente consulte fontes externas autorizadas sem depender exclusivamente de registros manuais.
+
+### Arquitetura prevista
+
+```text
+ENDIV AI
+   |
+Backend de Integrações
+   |
+Camada de Permissões
+   |
+Servidor MCP / API autorizada
+   |
+Fonte externa
+```
+
+### Requisitos
+
+- Consentimento explícito do usuário.
+- Autenticação segura.
+- Controle de escopo.
+- Validação das respostas.
+- Identificação da origem dos dados.
+- Tratamento de indisponibilidade.
+- Possibilidade de revogar permissões.
+
+A integração não deverá ser considerada disponível até que seja implementada, testada e autorizada.
+
+---
+
+## 10. Segurança e privacidade
+
+A arquitetura deverá seguir SECURITY.md.
+
+Requisitos principais:
+
+- Autenticação de usuários.
+- Isolamento de dados por usuário.
+- Row Level Security (RLS).
+- Proteção das chaves e credenciais.
+- Validação no backend.
+- Controle de acesso por operação.
+- Comunicação HTTPS.
+- Registro de operações relevantes.
+- Política de retenção de dados.
+- Exclusão de dados conforme direitos do usuário.
+- Proteção contra prompt injection.
+- Minimização de dados enviados ao modelo de IA.
+
+**Regra:** nenhum usuário poderá consultar, alterar ou excluir informações financeiras de outro usuário.
+
+---
+
+## 11. Estrutura inicial de pastas
+
+Estrutura sugerida para o projeto:
+
+```text
+endiv-ai/
+│
+├── public/
+│   ├── favicon.ico
+│   └── assets/
+│
+├── src/
+│   ├── components/
+│   │   ├── layout/
+│   │   ├── dashboard/
+│   │   ├── budget/
+│   │   ├── agent/
+│   │   ├── negocia/
+│   │   ├── commitments/
+│   │   └── education/
+│   │
+│   ├── pages/
+│   │   ├── Dashboard.tsx
+│   │   ├── MeuOrcamento.tsx
+│   │   ├── Agente.tsx
+│   │   ├── Negocia.tsx
+│   │   ├── Compromissos.tsx
+│   │   └── EducacaoFinanceira.tsx
+│   │
+│   ├── services/
+│   │   ├── calculations.ts
+│   │   ├── financialData.ts
+│   │   ├── aiService.ts
+│   │   └── integrationService.ts
+│   │
+│   ├── hooks/
+│   ├── contexts/
+│   ├── types/
+│   ├── utils/
+│   └── integrations/
+│       └── supabase/
+│
+├── supabase/
+│   ├── functions/
+│   │   ├── ai-agent/
+│   │   ├── financial-calculations/
+│   │   └── integrations/
+│   └── migrations/
+│
+├── docs/
+│   ├── PRD.md
+│   ├── KNOWLEDGE.md
+│   ├── BUSINESS_RULES.md
+│   ├── SECURITY.md
+│   ├── TESTING.md
+│   ├── SYSTEM_PROMPT.md
+│   └── ARCHITECTURE.md
+│
+├── .env.example
+├── .gitignore
+├── package.json
+└── README.md
+```
+
+A estrutura poderá ser adaptada automaticamente pelo Lovable. Os nomes e diretórios representam a organização lógica desejada, não arquivos que já estejam implementados.
+
+---
+
+## 12. Variáveis de ambiente
+
+As credenciais deverão ser armazenadas em variáveis de ambiente e configurações seguras do backend.
+
+Exemplo de referência para `.env.example`:
+
+```env
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+
+SUPABASE_SERVICE_ROLE_KEY=
+AI_API_KEY=
+```
+
+**Atenção:**
+
+- `VITE_` indica variáveis disponibilizadas ao frontend.
+- A chave pública do Supabase não substitui as regras de segurança RLS.
+- `SUPABASE_SERVICE_ROLE_KEY` e `AI_API_KEY` são segredos e nunca devem ser expostos no frontend.
+- As chaves reais não devem ser adicionadas ao GitHub.
+- Os segredos devem ser configurados no ambiente seguro de execução do backend.
+
+---
+
+## 13. Fluxos principais da aplicação
+
+### Fluxo A — Cadastro financeiro
+
+1. Usuário realiza login.
+2. Acessa Meu Orçamento.
+3. Registra renda e despesas.
+4. Registra suas dívidas.
+5. Backend valida e salva os dados.
+6. Serviço de cálculos atualiza os indicadores.
+7. Dashboard apresenta os resultados.
+
+### Fluxo B — Consulta ao agente
+
+1. Usuário abre Agente ENDIV AI.
+2. Envia uma pergunta.
+3. Backend identifica a intenção.
+4. Consulta os dados autorizados.
+5. Executa os cálculos necessários.
+6. Envia resultados ao modelo de IA.
+7. Apresenta resposta contextualizada.
+
+### Fluxo C — Reorganização de dívidas
+
+1. Usuário abre Negocia.
+2. Seleciona uma dívida.
+3. Informa uma proposta ou condições hipotéticas.
+4. Sistema calcula o desconto e o custo total.
+5. Serviço de cálculos avalia a capacidade de pagamento.
+6. Sistema simula alternativas de parcelamento.
+7. Sistema avalia a distribuição escalonada dos pagamentos.
+8. Usuário compara os cenários.
+9. Proposta pode ser preparada para envio ao credor.
+10. Usuário atualiza o status conforme o retorno recebido.
+
+---
+
+## 14. Estratégia de desenvolvimento do MVP
+
+A implementação deverá ocorrer em etapas para reduzir complexidade e permitir testes progressivos.
+
+### Fase 1 — Estrutura visual
+
+- Criar identidade visual.
+- Criar navegação principal.
+- Construir os seis módulos.
+- Desenvolver componentes reutilizáveis.
+- Utilizar dados demonstrativos claramente identificados.
+
+### Fase 2 — Banco de dados
+
+- Configurar Supabase.
+- Criar autenticação.
+- Criar tabelas.
+- Configurar relacionamentos.
+- Implementar RLS.
+- Testar isolamento de dados.
+
+### Fase 3 — Funcionalidades financeiras
+
+- Cadastro de receitas.
+- Cadastro de despesas.
+- Cadastro de dívidas.
+- Cadastro de compromissos.
+- Cálculo de indicadores.
+- Atualização do Dashboard.
+
+### Fase 4 — Módulo Negocia
+
+- Painel de dívidas.
+- Simulação de descontos.
+- Simulação de parcelas.
+- Comparação de propostas.
+- Pagamentos escalonados.
+- Verificação de capacidade de pagamento.
+
+### Fase 5 — Agente de IA
+
+- Configurar integração com modelo de IA.
+- Implementar SYSTEM_PROMPT.md.
+- Criar comunicação com o backend.
+- Integrar funções de consulta e cálculo.
+- Implementar controle de contexto e permissões.
+- Testar respostas e limites do agente.
+
+### Fase 6 — Validação e publicação
+
+- Executar testes funcionais.
+- Executar testes de segurança.
+- Testar experiência do usuário.
+- Corrigir erros.
+- Documentar o projeto.
+- Publicar versão inicial.
+
+---
+
+## 15. Critérios de qualidade da arquitetura
+
+A arquitetura será considerada adequada quando:
+
+- Os módulos estiverem organizados e integrados.
+- Os dados estiverem isolados por usuário.
+- Os cálculos forem executados por funções controladas.
+- O agente interpretar somente informações disponíveis e autorizadas.
+- O módulo Negocia respeitar a capacidade de pagamento.
+- As simulações estiverem claramente identificadas.
+- As falhas de integração forem tratadas.
+- A aplicação permitir evolução sem reconstrução completa.
+
+---
+
+## 16. Princípio arquitetural do ENDIV AI
+
+O ENDIV AI deverá funcionar como uma plataforma integrada de inteligência financeira familiar.
+
+A aplicação não será apenas um cadastro de receitas, despesas e dívidas.
+
+Sua arquitetura deverá permitir que os dados financeiros sejam transformados em indicadores, os indicadores em análises e as análises em possibilidades concretas de reorganização.
+
+O módulo Negocia será um diferencial importante, pois permitirá avaliar não apenas quanto a família deve, mas também como os compromissos podem ser distribuídos ao longo do tempo, respeitando sua capacidade financeira.
+
+**Princípio central: tecnologia e inteligência artificial devem trabalhar para proteger o equilíbrio financeiro das famílias, e não apenas para administrar suas dívidas.**
