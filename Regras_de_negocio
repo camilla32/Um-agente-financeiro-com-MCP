@@ -1,0 +1,526 @@
+# BUSINESS_RULES.md
+# ENDIV AI — Regras de Negócio
+
+**Versão:** 1.0  
+**Projeto:** ENDIV AI — Assistente Inteligente de Prevenção ao Endividamento Familiar  
+**Finalidade:** Definir as regras operacionais, financeiras e funcionais da aplicação.
+
+---
+
+# 1. PRINCÍPIOS GERAIS
+
+O ENDIV AI deverá seguir os seguintes princípios:
+
+1. Priorizar a preservação da subsistência familiar.
+2. Considerar a capacidade real de pagamento antes de sugerir qualquer reorganização financeira.
+3. Diferenciar saldo devedor, parcela mensal, renda e despesas.
+4. Evitar a concentração de compromissos financeiros no mesmo período.
+5. Apresentar informações transparentes e compreensíveis.
+6. Não garantir descontos ou condições de renegociação que dependam dos credores.
+7. Utilizar cálculos determinísticos para todos os indicadores financeiros.
+8. Identificar a origem e a atualização dos dados utilizados.
+9. Não presumir informações financeiras que não foram fornecidas.
+10. Respeitar as permissões concedidas pelo usuário para acesso aos dados.
+
+# 2. REGRAS DE CADASTRO FINANCEIRO
+
+## 2.1. Cadastro de renda familiar
+
+O sistema deverá permitir o cadastro de diferentes fontes de renda.
+
+Campos:
+
+- Identificação da fonte.
+- Tipo de renda.
+- Valor mensal.
+- Frequência de recebimento.
+- Data prevista de recebimento.
+- Integrante responsável, quando aplicável.
+- Origem da informação.
+
+Regras:
+
+- Somar as receitas recorrentes consideradas no orçamento.
+- Identificar receitas eventuais separadamente.
+- Não considerar empréstimos como renda.
+- Não contabilizar transferências entre contas da mesma família como uma nova receita.
+- Permitir atualização dos valores.
+- Identificar a renda líquida ou bruta utilizada no cálculo.
+
+O padrão do orçamento deverá utilizar a renda efetivamente disponível para pagamento das despesas, preferencialmente a renda líquida.
+
+## 2.2. Cadastro de despesas
+
+O sistema deverá classificar as despesas em:
+
+**Essenciais:**
+- Alimentação.
+- Moradia.
+- Água.
+- Energia.
+- Gás.
+- Saúde.
+- Transporte.
+- Educação e cuidados essenciais.
+
+**Variáveis e demais despesas:**
+- Lazer.
+- Compras.
+- Assinaturas.
+- Serviços.
+- Outras despesas.
+
+Cada despesa deverá possuir:
+
+- Descrição.
+- Categoria.
+- Valor.
+- Data de vencimento ou pagamento.
+- Frequência.
+- Situação.
+- Origem da informação.
+
+## 2.3. Cadastro de dívidas
+
+Cada dívida deverá possuir:
+
+- Credor.
+- Modalidade.
+- Saldo devedor.
+- Valor da parcela mensal.
+- Taxa de juros, quando conhecida.
+- Custo Efetivo Total (CET), quando disponível.
+- Data de vencimento.
+- Quantidade de parcelas restantes.
+- Situação: em dia, atrasada, em negociação ou quitada.
+- Forma de cobrança ou pagamento.
+- Origem dos dados.
+
+O sistema deverá permitir que o usuário cadastre dívidas que não aparecem nas integrações bancárias.
+
+# 3. REGRAS DE CÁLCULO FINANCEIRO
+
+Todos os cálculos deverão ser executados pelo sistema.
+
+A inteligência artificial não poderá inventar, estimar livremente ou modificar valores calculados.
+
+## 3.1. Renda familiar total
+
+Renda familiar total = soma das rendas recorrentes consideradas no orçamento.
+
+## 3.2. Total das dívidas
+
+Total das dívidas = soma dos saldos devedores individuais.
+
+Esse indicador representa o estoque de obrigações financeiras, não o valor que será pago naquele mês.
+
+## 3.3. Total das parcelas mensais
+
+Total das parcelas mensais = soma dos pagamentos e parcelas de dívidas previstos para o período.
+
+O sistema deverá considerar os pagamentos efetivamente previstos para cada mês, evitando somar parcelas futuras como se fossem compromissos do mês atual.
+
+## 3.4. Renda após pagamento das dívidas
+
+Renda após dívidas = renda familiar mensal − total das parcelas mensais das dívidas.
+
+## 3.5. Percentual de comprometimento da renda
+
+Percentual de comprometimento = (total das parcelas mensais das dívidas ÷ renda familiar mensal) × 100.
+
+Se a renda estiver ausente ou for igual a zero, o indicador deverá ser apresentado como "Não calculado".
+
+## 3.6. Saldo familiar estimado
+
+Saldo familiar estimado = renda familiar mensal − parcelas mensais das dívidas − demais despesas mensais.
+
+As parcelas das dívidas deverão ser excluídas das demais despesas quando já estiverem contabilizadas separadamente.
+
+## 3.7. Capacidade potencial de pagamento
+
+Capacidade potencial de pagamento = renda familiar − despesas essenciais − demais despesas consideradas − compromissos financeiros que precisam ser preservados − margem de segurança.
+
+O resultado não poderá ser inferior a zero para fins de recomendação de novos pagamentos.
+
+Quando o resultado for negativo ou igual a zero, o sistema deverá indicar ausência de capacidade potencial para assumir novos compromissos com base nos dados registrados.
+
+A margem de segurança deverá ser configurável e não poderá ser definida como uma porcentagem universal obrigatória para todas as famílias.
+
+# 4. REGRAS DE CLASSIFICAÇÃO DA SITUAÇÃO FINANCEIRA
+
+O sistema poderá classificar a situação financeira em três níveis:
+
+### 4.1. Situação estável
+
+Quando os dados registrados indicarem:
+
+- Saldo familiar estimado positivo.
+- Compromissos financeiros compatíveis com a renda.
+- Ausência de insuficiência projetada para despesas registradas.
+
+### 4.2. Atenção
+
+Quando forem identificados:
+
+- Redução da margem financeira.
+- Aumento do comprometimento da renda.
+- Concentração de vencimentos.
+- Crescimento das despesas.
+- Uso frequente de crédito para complementar o orçamento.
+
+### 4.3. Risco elevado
+
+Quando forem identificados:
+
+- Saldo familiar estimado negativo.
+- Compromissos superiores à renda disponível.
+- Atrasos recorrentes.
+- Insuficiência projetada para despesas essenciais registradas.
+- Necessidade recorrente de novas dívidas para pagar compromissos anteriores.
+
+### 4.4. Dados insuficientes
+
+Quando as informações forem incompletas, o sistema deverá apresentar:
+
+"Não foi possível avaliar completamente a situação financeira. Atualize seus dados para obter uma análise mais precisa."
+
+A classificação é um indicador informativo do ENDIV AI, não um score oficial de crédito nem uma previsão garantida de inadimplência.
+
+# 5. REGRAS DO MÓDULO MEU ORÇAMENTO
+
+O painel deverá apresentar:
+
+1. Renda familiar mensal.
+2. Total das dívidas em aberto.
+3. Total das parcelas mensais.
+4. Renda após pagamento das dívidas.
+5. Total das despesas essenciais.
+6. Total das demais despesas.
+7. Saldo familiar estimado.
+8. Percentual de comprometimento da renda.
+9. Capacidade potencial de pagamento.
+
+### 5.1. Atualização automática
+
+Sempre que o usuário:
+
+- Alterar a renda.
+- Cadastrar uma dívida.
+- Atualizar o saldo devedor.
+- Modificar uma parcela.
+- Registrar uma despesa.
+- Informar um pagamento.
+- Quitar uma dívida.
+
+O sistema deverá atualizar os indicadores afetados.
+
+### 5.2. Dados estatísticos externos
+
+Os percentuais de endividamento de pesquisas deverão ser apresentados separadamente dos dados pessoais.
+
+Regras:
+
+- Identificar fonte.
+- Identificar período.
+- Identificar abrangência geográfica.
+- Não somar percentuais de incidência de modalidades diferentes.
+- Não interpretar incidência como participação no valor total das dívidas.
+- Não utilizar dados sem referência verificável.
+
+# 6. REGRAS DO MÓDULO COMPROMISSOS
+
+O sistema deverá organizar as obrigações financeiras por data de vencimento.
+
+Cada compromisso deverá possuir:
+
+- Descrição.
+- Valor.
+- Data de vencimento.
+- Categoria.
+- Situação.
+- Forma de pagamento.
+- Origem da informação.
+
+Estados possíveis:
+
+- Pendente.
+- Pago.
+- Atrasado.
+- Em negociação.
+- Cancelado.
+
+### 6.1. Alertas
+
+O sistema deverá identificar:
+
+- Compromissos próximos do vencimento.
+- Vários pagamentos concentrados no mesmo período.
+- Possível insuficiência de saldo.
+- Contas vencidas.
+- Divergências entre pagamentos registrados e obrigações cadastradas.
+
+Os alertas deverão considerar os recebimentos previstos e os saldos disponíveis quando essas informações estiverem acessíveis.
+
+# 7. REGRAS DO MÓDULO NEGOCIA
+
+O módulo Negocia deverá permitir que o usuário visualize suas dívidas e construa simulações de renegociação.
+
+Seu principal objetivo é ajudar a distribuir os pagamentos em períodos diferentes, preservando recursos para as necessidades essenciais da família.
+
+## 7.1. Diagnóstico das dívidas
+
+O sistema deverá reunir:
+
+- Credor.
+- Modalidade.
+- Saldo devedor.
+- Parcela mensal.
+- Taxa de juros.
+- Vencimento.
+- Situação.
+- Forma de cobrança.
+- Possibilidade informada de renegociação.
+
+## 7.2. Identificação de concentração de pagamentos
+
+O sistema deverá identificar quando várias parcelas ou cobranças estão previstas para o mesmo período.
+
+Deverá apresentar:
+
+- Total de pagamentos por período.
+- Quantidade de compromissos.
+- Renda prevista no período.
+- Despesas essenciais previstas.
+- Saldo projetado.
+- Possível insuficiência financeira.
+
+A concentração deverá ser avaliada considerando o calendário real de recebimentos e pagamentos, e não apenas a soma mensal.
+
+## 7.3. Proteção da subsistência familiar
+
+Antes de sugerir propostas, o sistema deverá calcular a capacidade potencial de pagamento.
+
+Regras:
+
+1. Preservar os valores destinados às despesas essenciais registradas.
+2. Considerar compromissos que não podem ser alterados ou que exigem tratamento específico.
+3. Considerar uma margem de segurança configurável.
+4. Não sugerir parcelas que ultrapassem a capacidade potencial de pagamento.
+5. Informar quando não existir capacidade financeira registrada para novas parcelas.
+6. Não presumir que o usuário poderá suspender descontos ou cobranças existentes.
+
+## 7.4. Simulação de descontos
+
+O usuário poderá simular percentuais de desconto sobre o saldo informado.
+
+Fórmulas:
+
+Valor do desconto = saldo da dívida × percentual de desconto.
+
+Valor final simulado = saldo da dívida − valor do desconto.
+
+Exemplo:
+
+Saldo da dívida: R$ 5.000,00.
+
+| Desconto | Valor do desconto | Valor final |
+|---|---:|---:|
+| 20% | R$ 1.000,00 | R$ 4.000,00 |
+| 30% | R$ 1.500,00 | R$ 3.500,00 |
+| 40% | R$ 2.000,00 | R$ 3.000,00 |
+
+Os percentuais apresentados serão cenários hipotéticos, salvo quando representarem uma oferta efetivamente recebida do credor.
+
+O sistema deverá informar que descontos dependem da aprovação do credor.
+
+## 7.5. Simulação de parcelamento
+
+O sistema deverá permitir informar:
+
+- Valor negociado.
+- Valor de entrada.
+- Número de parcelas.
+- Valor de cada parcela.
+- Data inicial.
+- Frequência dos pagamentos.
+- Juros adicionais, quando conhecidos.
+
+Fórmula simplificada, sem juros adicionais:
+
+Valor da parcela = (valor negociado − entrada) ÷ quantidade de parcelas.
+
+Quando existirem juros, encargos ou condições especiais, o cálculo deverá considerar essas informações.
+
+O sistema deverá apresentar o custo total da proposta.
+
+## 7.6. Escalonamento de pagamentos
+
+O sistema deverá permitir distribuir propostas de pagamento em períodos diferentes.
+
+Exemplo:
+
+- Período 1: janeiro a março.
+- Período 2: abril a junho.
+- Período 3: julho a setembro.
+
+Cada período deverá apresentar:
+
+- Dívida ou proposta correspondente.
+- Valor previsto.
+- Quantidade de parcelas.
+- Data de início.
+- Data de término.
+- Impacto na renda familiar.
+- Saldo projetado após os compromissos.
+
+O sistema deverá verificar se os compromissos de períodos diferentes continuam respeitando a capacidade financeira da família.
+
+A alteração de vencimentos, pausas, descontos ou parcelamentos somente poderá ser considerada efetiva quando houver confirmação formal do credor.
+
+## 7.7. Comparação de propostas
+
+O sistema deverá comparar diferentes propostas considerando:
+
+- Valor total negociado.
+- Desconto concedido.
+- Entrada.
+- Número de parcelas.
+- Juros.
+- Encargos.
+- Custo total.
+- Datas de pagamento.
+- Impacto no orçamento.
+- Riscos e condições contratuais informadas.
+
+A menor parcela não deverá ser automaticamente considerada a melhor alternativa.
+
+## 7.8. Status das negociações
+
+Cada proposta deverá possuir um dos seguintes estados:
+
+- Simulação.
+- Preparada para envio.
+- Enviada ao credor.
+- Em análise.
+- Aceita pelo credor.
+- Recusada pelo credor.
+- Contrato formalizado.
+- Cancelada.
+
+O sistema deverá diferenciar propostas simuladas de acordos efetivamente formalizados.
+
+# 8. REGRAS DO AGENTE INTELIGENTE
+
+O agente deverá consultar os dados disponíveis antes de responder perguntas sobre a situação financeira individual.
+
+### 8.1. Consultas financeiras
+
+Quando o usuário perguntar sobre:
+
+- Renda.
+- Despesas.
+- Dívidas.
+- Saldo disponível.
+- Compromissos.
+- Capacidade de pagamento.
+
+O agente deverá utilizar os indicadores calculados pelo sistema.
+
+### 8.2. Recomendações
+
+As orientações deverão:
+
+- Considerar a situação financeira registrada.
+- Apresentar justificativas.
+- Priorizar a preservação das necessidades essenciais.
+- Informar riscos e limitações.
+- Diferenciar fatos, estimativas e simulações.
+- Evitar recomendações genéricas quando existirem dados individuais suficientes.
+
+### 8.3. Limites
+
+O agente não poderá:
+
+- Inventar saldos ou taxas.
+- Garantir aprovação de renegociação.
+- Prometer descontos.
+- Alterar contratos.
+- Efetuar pagamentos.
+- Contratar crédito.
+- Executar operações bancárias sem autorização e suporte técnico apropriado.
+- Apresentar simulações como ofertas reais.
+
+# 9. REGRAS DAS INTEGRAÇÕES MCP
+
+As integrações deverão respeitar as permissões autorizadas pelo usuário.
+
+O sistema deverá:
+
+1. Consultar apenas informações disponibilizadas pelas ferramentas autorizadas.
+2. Identificar a instituição de origem.
+3. Registrar a data da última atualização.
+4. Diferenciar dados bancários de dados manuais.
+5. Permitir complementação de informações.
+6. Evitar duplicidade de transações.
+7. Não presumir que todas as dívidas aparecem nas contas bancárias.
+8. Não expor credenciais ou tokens no frontend.
+
+As informações obtidas via MCP deverão ser tratadas como dados de entrada. Os cálculos e classificações continuarão sendo realizados pelo sistema.
+
+# 10. REGRAS DE INTEGRIDADE DOS DADOS
+
+O sistema deverá verificar:
+
+- Valores negativos indevidos.
+- Datas inválidas.
+- Parcelas incompatíveis com o saldo informado.
+- Renda duplicada.
+- Transações repetidas.
+- Despesas contabilizadas em duplicidade.
+- Dívidas quitadas ainda consideradas como compromissos ativos.
+- Informações desatualizadas.
+
+Quando identificar inconsistências, deverá solicitar confirmação do usuário ou marcar os dados para revisão.
+
+# 11. REGRAS DE PRIVACIDADE E SEGURANÇA
+
+O ENDIV AI deverá:
+
+- Solicitar autorização antes de acessar dados financeiros externos.
+- Utilizar apenas informações necessárias à funcionalidade.
+- Proteger informações pessoais e financeiras.
+- Aplicar controle de acesso aos dados de cada usuário.
+- Não compartilhar dados entre famílias.
+- Não apresentar informações financeiras sensíveis em respostas destinadas a terceiros.
+- Permitir correção e exclusão de dados conforme as funcionalidades e obrigações legais aplicáveis.
+- Adotar práticas compatíveis com a LGPD.
+
+# 12. REGRAS DE EXPERIÊNCIA DO USUÁRIO
+
+O sistema deverá utilizar linguagem simples e acessível.
+
+Valores monetários deverão ser apresentados no formato brasileiro:
+
+R$ 1.250,00.
+
+Percentuais deverão ser apresentados com clareza.
+
+O usuário deverá conseguir compreender:
+
+- Quanto recebe.
+- Quanto deve.
+- Quanto paga por mês.
+- Quanto sobra após as dívidas.
+- Quanto sobra após todas as despesas registradas.
+- Quanto pode potencialmente destinar a uma negociação.
+- Quais compromissos precisam de atenção.
+
+Nenhuma funcionalidade deverá depender exclusivamente da compreensão de termos financeiros técnicos.
+
+# 13. REGRA CENTRAL DO NEGÓCIO
+
+O ENDIV AI deverá buscar alternativas para que as famílias consigam organizar seus compromissos financeiros sem comprometer suas necessidades básicas.
+
+O sucesso do sistema não deverá ser medido apenas pela redução do saldo devedor, mas também pela capacidade de ajudar a família a recuperar previsibilidade, margem financeira e equilíbrio.
+
+**Princípio fundamental: nenhuma proposta de reorganização deve ser considerada sustentável se comprometer a subsistência familiar.**
